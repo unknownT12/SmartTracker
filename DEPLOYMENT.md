@@ -1,12 +1,111 @@
 # Deployment Guide for Smart Expense Tracker
 
-This guide covers multiple deployment options for your Flask application.
+This guide covers deployment to Render for your Flask application.
+
+## Your Repository Information
+- **Repository Name:** SmartTracker
+- **GitHub URL:** https://github.com/unknownT12/SmartTracker.git
+- **Username:** unknownT12
+
+---
 
 ## Prerequisites
 
 1. Make sure you have a `FLASK_SECRET_KEY` environment variable set
 2. Your database file should be in the `database/` folder
 3. All dependencies are listed in `requirements.txt`
+
+---
+
+## Step-by-Step Deployment to Render
+
+### Step 1: Initialize Git and Push to GitHub
+
+Run these commands in your project directory:
+
+```bash
+# Initialize git (if not already done)
+git init
+
+# Add all files
+git add .
+
+# Commit your files
+git commit -m "Initial commit - Smart Expense Tracker ready for deployment"
+
+# Set main branch
+git branch -M main
+
+# Add your GitHub repository as remote
+git remote add origin https://github.com/unknownT12/SmartTracker.git
+
+# Push to GitHub
+git push -u origin main
+```
+
+**Note:** If you already have a README.md, you can skip the first command. If the remote already exists, use:
+```bash
+git remote set-url origin https://github.com/unknownT12/SmartTracker.git
+```
+
+### Step 2: Deploy on Render
+
+1. **Create a Render account:**
+   - Go to [render.com](https://render.com)
+   - Sign up or log in (you can use your GitHub account)
+
+2. **Create a new Web Service:**
+   - Click "New +" button (top right)
+   - Select "Web Service"
+   - Click "Connect account" if you haven't connected GitHub yet
+   - Select your repository: **unknownT12/SmartTracker**
+
+3. **Configure the service:**
+   - **Name:** `smarttracker` (or `smart-expense-tracker`)
+   - **Region:** Choose closest to you (e.g., Oregon, US)
+   - **Branch:** `main`
+   - **Root Directory:** (leave empty - root is fine)
+   - **Environment:** `Python 3`
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn app:app`
+   - **Instance Type:** `Free` (or upgrade if needed)
+
+4. **Add Environment Variables:**
+   - Click "Advanced" → "Add Environment Variable"
+   - **Key:** `FLASK_SECRET_KEY`
+   - **Value:** Generate a secret key using Python:
+     ```python
+     import secrets
+     print(secrets.token_hex(32))
+     ```
+     Or run this in terminal:
+     ```bash
+     python -c "import secrets; print(secrets.token_hex(32))"
+     ```
+   - Click "Add"
+
+5. **Deploy:**
+   - Click "Create Web Service"
+   - Render will automatically:
+     - Clone your repository
+     - Install dependencies from `requirements.txt`
+     - Start your app with gunicorn
+   - Wait 2-3 minutes for the first deployment
+
+6. **Your app will be live at:**
+   ```
+   https://smarttracker.onrender.com
+   ```
+   (or whatever name you chose)
+
+### Step 3: Verify Deployment
+
+1. Once deployment is complete, click "Visit site" or go to your app URL
+2. Test the application:
+   - Home page loads
+   - Sign up works
+   - Login works
+   - Dashboard displays correctly
 
 ---
 
