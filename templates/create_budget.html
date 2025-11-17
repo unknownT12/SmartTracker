@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Budget</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        .form-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .form-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .expense-section {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .expense-section h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .expense-fields {
+            margin-top: 1rem;
+        }
+
+        .expense-field {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: var(--border-radius-sm);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .expense-field label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .expense-field input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .expense-field input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        #add_expense {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+        }
+
+        #add_expense:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .button-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+
+        .button-container button,
+        .button-container a button {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: var(--border-radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .button-container button[type="submit"] {
+            background: linear-gradient(135deg, var(--success-color) 0%, var(--secondary-dark) 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .button-container button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .button-container .cancel {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .button-container .cancel:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            .button-container button,
+            .button-container a button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="{{ url_for('history') }}"><i class="fas fa-history"></i> History</a></li>
+            <li><a href="{{ url_for('create_budget') }}"><i class="fas fa-plus-circle"></i> Create Budget</a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Page Content -->
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-wallet"></i> Create New Budget</h1>
+        </header>
+
+        <!-- Flash Messages Section -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form id="budget-form" action="{{ url_for('create_budget') }}" method="POST">
+            <div class="form-container">
+                <!-- Budget Form Section -->
+                <div class="form-section">
+                    <h2><i class="fas fa-info-circle"></i> Budget Information</h2>
+                    <div class="input-group">
+                        <label for="account_limit"><i class="fas fa-dollar-sign"></i> Account Limit:</label>
+                        <input type="number" id="account_limit" name="account_limit" placeholder="Enter account limit" step="0.01" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="month"><i class="fas fa-calendar"></i> Month:</label>
+                        <select id="month" name="month" required>
+                            <option value="">-- Select Month --</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="year"><i class="fas fa-calendar-alt"></i> Year:</label>
+                        <select id="year" name="year" required>
+                            <option value="">-- Select Year --</option>
+                            {% for year in range(2020, 2031) %}
+                            <option value="{{ year }}" {% if year == 2025 %}selected{% endif %}>{{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="income"><i class="fas fa-money-bill-wave"></i> Income:</label>
+                        <input type="number" id="income" name="income" placeholder="Enter income" step="0.01" required>
+                    </div>
+                </div>
+
+                <!-- Expense Form Section -->
+                <div class="form-section">
+                    <h2><i class="fas fa-list"></i> Expense Information</h2>
+                    <div class="expense-section">
+                        <h3>Expenses</h3>
+                        <div id="expense_fields" class="expense-fields">
+                            <!-- Dynamically added expense fields will appear here -->
+                        </div>
+                        <button type="button" id="add_expense" onclick="addExpenseField()">
+                            <i class="fas fa-plus"></i> Add Expense
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden field to track total number of expenses -->
+            <input type="hidden" name="total_expenses" id="total_expenses" value="0">
+
+            <div class="button-container">
+                <button type="submit"><i class="fas fa-save"></i> Save Budget</button>
+                <a href="{{ url_for('dashboard') }}">
+                    <button type="button" class="cancel"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+                </a>
+            </div>
+        </form>
+
+        <!-- JavaScript for dynamically adding expense fields -->
+        <script>
+            let expenseCount = 0;
+
+            // Function to dynamically add expense input fields
+            function addExpenseField() {
+                expenseCount++;
+
+                const expenseDiv = document.createElement('div');
+                expenseDiv.classList.add('expense-field');
+                expenseDiv.innerHTML = `
+                    <div class="input-group">
+                        <label for="Category${expenseCount}">Category:</label>
+                        <select id="Category${expenseCount}" name="Category${expenseCount}" required>
+                            <option value="">-- Select Category --</option>
+                            <option value="Groceries">Groceries</option>
+                            <option value="Car/transport">Car/transport</option>
+                            <option value="Pocket">Pocket</option>
+                            <option value="Savings">Savings</option>
+                            <option value="Housing">Housing</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="expense_amount_${expenseCount}">Expense Amount:</label>
+                        <input type="number" id="expense_amount_${expenseCount}" name="expense_amount_${expenseCount}" step="0.01" placeholder="0.00" required>
+                    </div>
+                `;
+                document.getElementById('expense_fields').appendChild(expenseDiv);
+
+                // Update the total_expenses hidden field value
+                const totalExpensesInput = document.getElementById('total_expenses');
+                totalExpensesInput.value = expenseCount;
+            }
+        </script>
+    </div>
+</body>
+</html>

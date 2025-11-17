@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Personal Finance Manager</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Navigation Menu -->
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="{{ url_for('history') }}"><i class="fas fa-history"></i> History</a></li>
+            <li><a href="{{ url_for('create_budget') }}"><i class="fas fa-plus-circle"></i> Create Budget</a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h1><i class="fas fa-user-circle"></i> Welcome, {{ first_name }} {{ last_name }}!</h1>
+            <div class="coins-badge">
+                <i class="fas fa-coins"></i> SETCoins: ${{ "{:,.2f}".format(reward_total) }}
+            </div>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Budget Overview -->
+        {% if latest_budget %}
+        <div class="card">
+            <h2><i class="fas fa-wallet"></i> Budget Overview - {{ latest_budget['MonthName'] }} {{ latest_budget['Year'] }}</h2>
+            <div class="budget-grid">
+                <div class="budget-card">
+                    <div class="budget-card-label">Budget Plan</div>
+                    <div class="budget-card-value">${{ "{:,.2f}".format(latest_budget['AccountLimit']) }}</div>
+                </div>
+                <div class="budget-card">
+                    <div class="budget-card-label">Total Spent</div>
+                    <div class="budget-card-value" style="color: #ef4444;">${{ "{:,.2f}".format(latest_budget['TotalTransactions']) }}</div>
+                </div>
+                <div class="budget-card">
+                    <div class="budget-card-label">Remaining</div>
+                    <div class="budget-card-value" style="color: #10b981;">${{ "{:,.2f}".format(latest_budget['AccountLimit'] - latest_budget['TotalTransactions']) }}</div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <h2>No Budget Found</h2>
+            <p>No budget information found. Please <a href="{{ url_for('create_budget') }}" class="btn-action btn-primary">create a new budget</a>.</p>
+        </div>
+        {% endif %}
+
+        <!-- Chart Section -->
+        {% if latest_budget %}
+        <div class="card">
+            <h2><i class="fas fa-chart-pie"></i> Budget Summary</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="chart-wrapper">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="chart-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Expenses List -->
+        {% if latest_budget %}
+        <div class="card">
+            <h2><i class="fas fa-list"></i> Expenses for this Month's Budget</h2>
+            {% if expenses %}
+                <ul class="expenses-list">
+                    {% for expense in expenses %}
+                        <li>
+                            <span><strong>{{ expense['Category'] }}</strong></span>
+                            <span style="font-weight: 700; color: var(--primary-color);">${{ "{:,.2f}".format(expense['Amount']) }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No expenses found for this budget. Please add some expenses.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        {% if latest_budget %}
+        <div class="card">
+            <button type="button" class="btn-action btn-primary" data-toggle="modal" data-target="#addExpenseModal">
+                <i class="fas fa-plus"></i> Add Expense
+            </button>
+            <button type="button" class="btn-action btn-success" data-toggle="modal" data-target="#addTransactionModal">
+                <i class="fas fa-receipt"></i> Add Transaction
+            </button>
+        </div>
+        {% endif %}
+
+        <!-- Transactions Table -->
+        {% if latest_budget %}
+        <div class="card">
+            <h2><i class="fas fa-exchange-alt"></i> Recent Transactions</h2>
+            {% if transactions %}
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Amount ($)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for txn in transactions %}
+                                <tr>
+                                    <td>{{ txn['Date'] }}</td>
+                                    <td><strong>{{ txn['Category'] }}</strong></td>
+                                    <td>{{ txn['Description'] }}</td>
+                                    <td style="font-weight: 700; color: var(--primary-color);">${{ "{:,.2f}".format(txn['Amount']) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No transactions found for this budget.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Add Expense Modal -->
+        {% if latest_budget %}
+        <div class="modal fade" id="addExpenseModal" tabindex="-1" role="dialog" aria-labelledby="addExpenseLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addExpenseLabel"><i class="fas fa-plus-circle"></i> Add Expense</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ url_for('add_expense') }}" method="POST">
+                            <div class="form-group">
+                                <label for="expenseCategory">Category:</label>
+                                <select class="form-control" id="expenseCategory" name="Category" onchange="toggleOtherCategory()" required>
+                                    <option value="">-- Select Category --</option>
+                                    <option value="Groceries">Groceries</option>
+                                    <option value="Car/transport">Car/transport</option>
+                                    <option value="Pocket">Pocket</option>
+                                    <option value="Savings">Savings</option>
+                                    <option value="Housing">Housing</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="other-category-group" style="display: none;">
+                                <label for="OtherCategory">Specify Other Category:</label>
+                                <input type="text" class="form-control" id="OtherCategory" name="OtherCategory" placeholder="Enter custom category">
+                            </div>
+                            <div class="form-group">
+                                <label for="expense_amount">Expense Amount:</label>
+                                <input type="number" class="form-control" id="expense_amount" name="expense_amount" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <input type="hidden" name="budget_id" value="{{ latest_budget['BudgetID'] }}">
+                            <input type="hidden" name="month" value="{{ latest_budget['Month'] }}">
+                            <input type="hidden" name="year" value="{{ latest_budget['Year'] }}">
+                            <button type="submit" class="btn-action btn-primary"><i class="fas fa-check"></i> Submit</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Add Transaction Modal -->
+        {% if latest_budget %}
+        <div class="modal fade" id="addTransactionModal" tabindex="-1" role="dialog" aria-labelledby="addTransactionLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addTransactionLabel"><i class="fas fa-receipt"></i> Add Transaction</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ url_for('add_transaction') }}" method="POST">
+                            <div class="form-group">
+                                <label for="transaction_amount">Amount:</label>
+                                <input type="number" class="form-control" id="transaction_amount" name="transaction_amount" step="0.01" placeholder="0.00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction_date">Date:</label>
+                                <input type="date" class="form-control" id="transaction_date" name="transaction_date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="transactionCategory">Category:</label>
+                                <select class="form-control" id="transactionCategory" name="Category" required>
+                                    <option value="">-- Select Category --</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category }}">{{ category }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transaction_description">Description:</label>
+                                <input type="text" class="form-control" id="transaction_description" name="transaction_description" placeholder="Enter transaction description" required>
+                            </div>
+                            <input type="hidden" name="budget_id" value="{{ latest_budget['BudgetID'] }}">
+                            <button type="submit" class="btn-action btn-success"><i class="fas fa-check"></i> Submit</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.0/dist/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <!-- JS: Category Toggle -->
+    <script>
+        function toggleOtherCategory() {
+            var categorySelect = document.getElementById("expenseCategory");
+            var otherCategoryGroup = document.getElementById("other-category-group");
+            if (categorySelect.value === "Other") {
+                otherCategoryGroup.style.display = "block";
+                document.getElementById("OtherCategory").required = true;
+            } else {
+                otherCategoryGroup.style.display = "none";
+                document.getElementById("OtherCategory").required = false;
+            }
+        }
+    </script>
+
+    <!-- JS: Budget Chart -->
+    <script>
+        {% if latest_budget %}
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Account Limit', 'Total Spent', 'Remaining'],
+                datasets: [{
+                    label: 'Budget Overview ($)',
+                    data: [
+                        {{ latest_budget['AccountLimit'] | float | tojson }},
+                        {{ latest_budget['TotalTransactions'] | float | tojson }},
+                        {{ (latest_budget['AccountLimit'] - latest_budget['TotalTransactions']) | float | tojson }}
+                    ],
+                    backgroundColor: [
+                        'rgba(99, 102, 241, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(16, 185, 129, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(99, 102, 241, 1)',
+                        'rgba(239, 68, 68, 1)',
+                        'rgba(16, 185, 129, 1)'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        }
+                    },
+                    title: { 
+                        display: true, 
+                        text: 'Budget Overview',
+                        font: {
+                            size: 18,
+                            weight: '700'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { 
+                            display: true, 
+                            text: 'Amount in $',
+                            font: {
+                                size: 14,
+                                weight: '600'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+
+    <script>
+        {% if category_totals %}
+        const ctx2 = document.getElementById('categoryChart').getContext('2d');
+        const categoryChart = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: [{% for expense in category_totals %}'{{ expense["Category"] }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+                datasets: [{
+                    label: 'Expenses by Category',
+                    data: [{% for expense in category_totals %}{{ expense["TotalAmount"] }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: [
+                        'rgba(99, 102, 241, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(236, 72, 153, 0.8)'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 12,
+                                weight: '600'
+                            },
+                            padding: 15
+                        }
+                    },
+                    title: { 
+                        display: true, 
+                        text: 'Expenses by Category',
+                        font: {
+                            size: 18,
+                            weight: '700'
+                        }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>

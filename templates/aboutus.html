@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Smart Expense Tracker</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <ul>
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/dashboard"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="/aboutus"><i class="fas fa-users"></i> About Us</a></li>
+            <li><a href="/contactus"><i class="fas fa-envelope"></i> Contact Us</a></li>
+            <li><a href="/login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-info-circle"></i> About Us</h1>
+        </header>
+        
+        <div class="card">
+            <h2>Welcome to Smart Expense Tracker</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Smart Expense Tracker is a startup company focused on providing innovative tech solutions in the finance sector. Our mission is to help individuals and businesses manage their finances in a more efficient and transparent way.
+            </p>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary);">
+                Our web app allows users to create budgets, link their bank accounts to monitor transactions, and explore investment opportunities to make smarter financial decisions. With Smart Expense Tracker, you can stay on top of your finances with ease and confidence.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-bullseye"></i> Our Mission</h2>
+            <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-secondary);">
+                To empower individuals and businesses with cutting-edge financial management tools that make budgeting, tracking, and investing simple, intuitive, and accessible to everyone.
+            </p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 Smart Expense Tracker. All rights reserved.</p>
+    </footer>
+</body>
+</html>

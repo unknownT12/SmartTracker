@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget History</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('home') }}"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="{{ url_for('history') }}"><i class="fas fa-history"></i> History</a></li>
+            <li><a href="{{ url_for('create_budget') }}"><i class="fas fa-plus-circle"></i> Create Budget</a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="card">
+            <h2><i class="fas fa-chart-line"></i> Budget History</h2>
+
+            {% if budget_history %}
+                <div class="table-responsive">
+                    <table class="modern-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Year</th>
+                                <th>Account Limit</th>
+                                <th>Total Spent</th>
+                                <th>Remaining</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for budget in budget_history %}
+                            <tr>
+                                <td><strong>{{ budget.MonthName }}</strong></td>
+                                <td>{{ budget.Year }}</td>
+                                <td style="font-weight: 700; color: var(--primary-color);">${{ "%.2f"|format(budget.AccountLimit) }}</td>
+                                <td style="font-weight: 700; color: #ef4444;">${{ "%.2f"|format(budget.TotalTransactions) }}</td>
+                                <td style="font-weight: 700; color: #10b981;">
+                                    ${{ "%.2f"|format(budget.AccountLimit - budget.TotalTransactions) }}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('view_budget_charts', budget_id=budget.BudgetID) }}" class="btn-action btn-primary">
+                                        <i class="fas fa-chart-pie"></i> View Charts
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> You have no budget history yet. <a href="{{ url_for('create_budget') }}" style="color: white; text-decoration: underline;">Create your first budget</a> to get started!
+                </div>
+            {% endif %}
+
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="{{ url_for('dashboard') }}" class="btn-action btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
